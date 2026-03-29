@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2C3B2A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Camp Meals">
+<title>Okefenokee Camp Meals</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pine: #2C3B2A;
+    --pine-mid: #3D5438;
+    --moss: #5C7A4E;
+    --sage: #8FAF7E;
+    --sage-light: #C8DDB8;
+    --bark: #8B6140;
+    --ember: #C85A1E;
+    --ember-light: #F0956A;
+    --amber: #D4921A;
+    --amber-light: #F5C84A;
+    --sand: #F5EDD8;
+    --sand-mid: #EDE0C4;
+    --sand-dark: #D6C9A8;
+    --ink: #1C1C18;
+    --ink-mid: #3A3A30;
+    --muted: #7A7A68;
+    --paper: #FDFAF3;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* === HEADER === */
+  .site-header {
+    background: var(--pine);
+    padding: 28px 24px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: var(--pine-mid);
+    opacity: .5;
+  }
+  .site-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 30%;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: var(--pine-mid);
+    opacity: .35;
+  }
+  .header-inner {
+    position: relative; z-index: 1;
+    max-width: 820px; margin: 0 auto;
+  }
+  .header-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--sage);
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; color: var(--sand);
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .header-sub {
+    font-size: 13px; color: var(--sage-light); opacity: .8;
+  }
+  .header-badges {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .hbadge {
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    background: rgba(255,255,255,.1);
+    color: var(--sage-light);
+    border: 1px solid rgba(255,255,255,.15);
+  }
+
+  /* === TABS === */
+  .tabs-bar {
+    background: var(--pine-mid);
+    display: flex; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar { display: none; }
+  .tabs-inner {
+    display: flex; max-width: 820px; margin: 0 auto; width: 100%;
+  }
+  .tab {
+    flex: 1; min-width: 80px;
+    padding: 12px 10px; text-align: center;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--sage-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--sand); background: rgba(255,255,255,.05); }
+  .tab.active {
+    color: var(--amber-light);
+    border-bottom-color: var(--amber-light);
+    background: rgba(255,255,255,.08);
+  }
+  .tab-list {
+    background: var(--pine-mid);
+    border-bottom: 3px solid var(--ember);
+    color: var(--ember-light);
+  }
+
+  /* === MAIN LAYOUT === */
+  .main {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+  }
+
+  /* === DAY PANEL === */
+  .day-panel { display: none; }
+  .day-panel.visible { display: block; }
+  .day-heading {
+    font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--moss);
+    margin-bottom: 14px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--sand-dark);
+  }
+  .meals-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 560px) {
+    .meals-grid { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 561px) and (max-width: 720px) {
+    .meals-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .meal-card {
+    background: #fff;
+    border: 1px solid var(--sand-dark);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(44,59,42,.06);
+  }
+  .meal-slot {
+    font-size: 10px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .slot-breakfast { color: var(--amber); }
+  .slot-lunch { color: var(--moss); }
+  .slot-dinner { color: var(--ember); }
+
+  .meal-name {
+    font-size: 15px; font-weight: 600;
+    color: var(--ink); margin-bottom: 6px; line-height: 1.3;
+  }
+  .meal-note {
+    font-size: 12px; color: var(--muted); line-height: 1.6;
+  }
+  .method-tag {
+    display: inline-block; margin-top: 8px;
+    font-size: 10px; font-weight: 600; letter-spacing: .05em;
+    padding: 3px 8px; border-radius: 20px;
+  }
+  .tag-grill { background: #FDE8DF; color: var(--ember); }
+  .tag-boil { background: #DEEAF8; color: #185FA5; }
+  .tag-nocook { background: #E0EDDA; color: #3B6D11; }
+  .tag-pan { background: #FDF0D4; color: var(--bark); }
+  .tag-reheat { background: #F5EDD8; color: var(--bark); }
+
+  /* === SHOPPING LIST === */
+  .shopping-panel { display: none; }
+  .shopping-panel.visible { display: block; }
+
+  .shop-intro {
+    font-size: 13px; color: var(--muted); margin-bottom: 18px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    border-left: 4px solid var(--moss);
+  }
+
+  .shop-section { margin-bottom: 22px; }
+  .shop-section-title {
+    font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--pine);
+    margin-bottom: 10px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--sand-dark);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .shop-section-title .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .dot-fresh { background: var(--moss); }
+  .dot-pantry { background: var(--amber); }
+  .dot-freezer { background: #185FA5; }
+  .dot-spice { background: var(--ember); }
+
+  .shop-items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  @media (max-width: 480px) { .shop-items { grid-template-columns: 1fr; } }
+
+  .shop-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid var(--sand-dark);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .shop-item:hover { border-color: var(--sage); }
+  .shop-item.checked {
+    opacity: .45;
+    background: var(--sand);
+  }
+  .shop-item.checked .shop-item-name { text-decoration: line-through; }
+
+  .check-box {
+    width: 18px; height: 18px; min-width: 18px;
+    border: 2px solid var(--sand-dark);
+    border-radius: 4px; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+    background: #fff;
+  }
+  .shop-item.checked .check-box {
+    background: var(--moss);
+    border-color: var(--moss);
+  }
+  .check-icon { display: none; }
+  .shop-item.checked .check-icon { display: block; }
+
+  .shop-item-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .shop-item-note { font-size: 11px; color: var(--muted); }
+
+  .shop-actions {
+    display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 600;
+    padding: 8px 16px; border-radius: 8px;
+    border: 1px solid var(--sand-dark);
+    background: #fff; color: var(--ink);
+    cursor: pointer; transition: all .15s;
+    letter-spacing: .02em;
+  }
+  .btn:hover { background: var(--sand); border-color: var(--sage); }
+  .btn-primary {
+    background: var(--pine); color: var(--sand);
+    border-color: var(--pine);
+  }
+  .btn-primary:hover { background: var(--pine-mid); }
+
+  .progress-bar-wrap {
+    background: var(--sand-dark); border-radius: 20px; height: 6px;
+    margin-bottom: 18px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 20px;
+    background: var(--moss);
+    transition: width .3s ease;
+  }
+  .progress-label {
+    font-size: 11px; color: var(--muted); margin-bottom: 6px;
+  }
+
+  /* === TIPS === */
+  .tips-panel { display: none; }
+  .tips-panel.visible { display: block; }
+  .tip-card {
+    background: #fff;
+    border: 1px solid var(--sand-dark);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .tip-icon {
+    font-size: 22px; line-height: 1;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .tip-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; color: var(--pine); }
+  .tip-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .prep-card {
+    background: var(--pine);
+    border-radius: 12px; padding: 18px 20px;
+    margin-bottom: 12px;
+    color: var(--sand-light);
+  }
+  .prep-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; color: var(--sand); margin-bottom: 10px;
+  }
+  .prep-list { list-style: none; }
+  .prep-list li {
+    font-size: 13px; color: var(--sage-light);
+    padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.08);
+    line-height: 1.5;
+    display: flex; gap: 8px; align-items: baseline;
+  }
+  .prep-list li:last-child { border-bottom: none; }
+  .prep-list li::before { content: '→'; color: var(--amber-light); flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-eyebrow">4-Night Trip · Primitive Car Camping</div>
+    <h1 class="header-title">Okefenokee Swamp<br>Meal Planner</h1>
+    <div class="header-sub">Charcoal grill + boil water only · Minimal on-site prep</div>
+    <div class="header-badges">
+      <span class="hbadge">4 Nights</span>
+      <span class="hbadge">Charcoal Grill</span>
+      <span class="hbadge">Shelf-Stable Focus</span>
+      <span class="hbadge">Bear Country</span>
+    </div>
+  </div>
+</header>
+
+<div class="tabs-bar">
+  <div class="tabs-inner">
+    <div class="tab active" onclick="showTab('n1')">Night 1</div>
+    <div class="tab" onclick="showTab('n2')">Night 2</div>
+    <div class="tab" onclick="showTab('n3')">Night 3</div>
+    <div class="tab" onclick="showTab('n4')">Night 4</div>
+    <div class="tab" onclick="showTab('shop')" style="color:#F0956A;">Shopping List</div>
+    <div class="tab" onclick="showTab('tips')">Tips & Prep</div>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- NIGHT 1 -->
+  <div class="day-panel visible" id="panel-n1">
+    <div class="day-heading">Night 1 — use fresh items first · cooler at its coldest</div>
+    <div class="meals-grid">
+      <div class="meal-card">
+        <div class="meal-slot slot-breakfast">Breakfast</div>
+        <div class="meal-name">Egg & cheese wraps</div>
+        <div class="meal-note">Pre-crack eggs into a sealed jar at home. Cook scrambled in cast iron, roll in flour tortillas with sliced cheese.</div>
+        <span class="method-tag tag-pan">Cast iron pan</span>
+      </div>
+      <div class="meal-card">
+        <div class="meal-slot slot-lunch">Lunch</div>
+        <div class="meal-name">Deli sandwiches + chips</div>
+        <div class="meal-note">Pre-made at home and wrapped tight. Eat while still fresh — add an apple or banana from home.</div>
+        <span class="method-tag tag-nocook">No cook</span>
+      </div>
+      <div class="meal-card">
+        <div class="meal-slot slot-dinner">Dinner</div>
+        <div class="meal-name">Grilled marinated chicken thighs</div>
+        <div class="meal-note">Marinate and vacuum-seal at home. Grill over charcoal to 165°F. Serve with instant rice cooked in pot.</div>
+        <span class="method-tag tag-grill">Charcoal grill</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NIGHT 2 -->
+  <div class="day-panel" id="panel-n2">
+    <div class="day-heading">Night 2 — semi-fresh, transitioning to shelf stable</div>
+    <div class="meals-grid">
+      <div class="meal-card">
+        <div class="meal-slot slot-breakfast">Breakfast</div>
+        <div class="meal-name">Instant oatmeal + coffee</div>
+        <div class="meal-note">Instant oats with brown sugar packets, dried fruit, and nuts. Just boil water. Cowboy coffee or instant packets.</div>
+        <span class="method-tag tag-boil">Boil water</span>
+      </div>
+      <div class="meal-card">
+        <div class="meal-slot slot-lunch">Lunch</div>
+        <div class="meal-name">PB & honey flatbreads</div>
+        <div class="meal-note">Shelf-stable pita or flatbreads with peanut butter packets and honey. Zero effort, good energy.</div>
+        <span class="method-tag tag-nocook">No cook</span>
+      </div>
+      <div class="meal-card">
+        <div class="meal-slot slot-dinner">Dinner</div>
+        <div class="meal-name">Chili over instant rice</div>
+        <div class="meal-note">Pre-made chili sealed at home. Reheat in pot over grill. Cornbread muffins pre-baked at home or from packet.</div>
+        <span class="method-tag tag-reheat">Reheat in pot</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NIGHT 3 -->
+  <div class="day-panel" id="panel-n3">
+    <div class="day-heading">Night 3 — fully shelf stable, no cooler needed</div>
+    <div class="meals-grid">
+      <div class="meal-card">
+        <div class="meal-slot slot-breakfast">Breakfast</div>
+        <div class="meal-name">Granola + shelf-stable milk</div>
+        <div class="meal-note">Boxed granola with UHT milk cartons or powdered milk. Zero cook, zero cleanup. Good with dried fruit on top.</div>
+        <span class="method-tag tag-nocook">No cook</span>
+      </div>
+      <div class="meal-card">
+        <div class="meal-slot slot-lunch">Lunch</div>
+        <div class="meal-name">Tuna packets & crackers</div>
+        <div class="meal-note">Flavored single-serve tuna pouches — no draining needed. Stack on crackers. Pack hot sauce.</div>
+        <span class="method-tag tag-nocook">No cook</span>
+      </div>
+      <div class="meal-card">
+        <div class="meal-slot slot-dinner">Dinner</div>
+        <div class="meal-name">Upgraded ramen</div>
+        <div class="meal-note">Instant ramen + canned chicken + a spoonful of instant mashed potato to thicken the broth. Boil, add noodles, dump chicken.</div>
+        <span class="method-tag tag-boil">Boil water</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NIGHT 4 -->
+  <div class="day-panel" id="panel-n4">
+    <div class="day-heading">Night 4 — burn the pantry down, head home tomorrow</div>
+    <div class="meals-grid">
+      <div class="meal-card">
+        <div class="meal-slot slot-breakfast">Breakfast</div>
+        <div class="meal-name">Savory instant grits</div>
+        <div class="meal-note">Instant grits stirred with a packet of chicken broth and hot sauce. Way better than the plain packet.</div>
+        <span class="method-tag tag-boil">Boil water</span>
+      </div>
+      <div class="meal-card">
+        <div class="meal-slot slot-lunch">Lunch</div>
+        <div class="meal-name">Crackers, jerky & trail mix</div>
+        <div class="meal-note">Eat down whatever's left. Last-day energy food. Good excuse to finish all the peanut butter.</div>
+        <span class="method-tag tag-nocook">No cook</span>
+      </div>
+      <div class="meal-card">
+        <div class="meal-slot slot-dinner">Dinner</div>
+        <div class="meal-name">Foil pack sausage & potatoes</div>
+        <div class="meal-note">Pre-sliced smoked sausage and instant potato slices, seasoned and foil-packed at home. Throw directly on coals for 20 min.</div>
+        <span class="method-tag tag-grill">Charcoal grill</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOPPING LIST -->
+  <div class="shopping-panel" id="panel-shop">
+
+    <div class="shop-intro">
+      All items organized by store section. Tap any item to check it off as you shop. Fresh items go in the cooler — plan to use those on Days 1–2.
+    </div>
+
+    <div class="shop-actions">
+      <button class="btn btn-primary" onclick="checkAll()">Check all</button>
+      <button class="btn" onclick="uncheckAll()">Uncheck all</button>
+      <button class="btn" onclick="window.print()">Print list</button>
+    </div>
+
+    <div class="progress-label" id="progress-label">0 of 0 items checked</div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+    </div>
+
+    <!-- FRESH / COOLER -->
+    <div class="shop-section">
+      <div class="shop-section-title"><span class="dot dot-fresh"></span>Fresh / Cooler (use Days 1–2)</div>
+      <div class="shop-items">
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Eggs (6–8)</div><div class="shop-item-note">Pre-crack into a jar at home</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Sliced cheese</div><div class="shop-item-note">Cheddar or American, for wraps</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Bone-in chicken thighs (2–3 lbs)</div><div class="shop-item-note">Marinate & seal before trip</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Deli meat (turkey or ham)</div><div class="shop-item-note">For Day 1 lunch sandwiches</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Smoked sausage (rope, 12–14 oz)</div><div class="shop-item-note">For Night 4 foil pack</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Fresh fruit (apples, bananas)</div><div class="shop-item-note">Eat Day 1–2</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Container of pre-made chili</div><div class="shop-item-note">Make at home, seal tight</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Butter (stick or small tub)</div><div class="shop-item-note">For eggs and pan cooking</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTRY / DRY GOODS -->
+    <div class="shop-section">
+      <div class="shop-section-title"><span class="dot dot-pantry"></span>Pantry & Dry Goods</div>
+      <div class="shop-items">
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Flour tortillas</div><div class="shop-item-note">For Day 1 breakfast wraps</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Sandwich bread or rolls</div><div class="shop-item-note">For Day 1 deli lunch</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Instant rice packets (2–3)</div><div class="shop-item-note">Uncle Ben's style, 90-sec bags</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Instant oatmeal packets (4–6)</div><div class="shop-item-note">Maple brown sugar flavor works great</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Pita bread or flatbreads</div><div class="shop-item-note">Shelf-stable, for Day 2 lunch</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Peanut butter packets (6–8)</div><div class="shop-item-note">Single-serve squeeze packs</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Honey packets</div><div class="shop-item-note">Grab from coffee shop or buy box</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Granola (box or bag)</div><div class="shop-item-note">For Day 3 breakfast</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">UHT milk cartons or powdered milk</div><div class="shop-item-note">Shelf stable, no cooler needed</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Tuna pouches (3–4, flavored)</div><div class="shop-item-note">No-drain pouches, lemon herb or ranch</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Crackers (Triscuits, Ritz, etc.)</div><div class="shop-item-note">Multipurpose — lunches + snacks</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Instant ramen (2–3 packs)</div><div class="shop-item-note">Chicken flavor recommended</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Canned chicken (2 cans)</div><div class="shop-item-note">For ramen upgrade, Night 3</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Instant mashed potato flakes</div><div class="shop-item-note">Thicken ramen + Night 4 foil pack</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Instant grits packets (2–3)</div><div class="shop-item-note">For Night 4 breakfast</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Instant chicken broth packets</div><div class="shop-item-note">For savory grits and ramen</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Chips (2 bags)</div><div class="shop-item-note">Lunch side + snacking</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Beef or turkey jerky</div><div class="shop-item-note">Snacking + Day 4 lunch</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Trail mix (large bag)</div><div class="shop-item-note">All-day snack fuel</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Granola bars (8–10)</div><div class="shop-item-note">Easy hiking snacks</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Dried fruit (raisins, cranberries)</div><div class="shop-item-note">For oatmeal and snacking</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Instant coffee or Via packets</div><div class="shop-item-note">Just add hot water, easy cleanup</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONDIMENTS -->
+    <div class="shop-section">
+      <div class="shop-section-title"><span class="dot dot-spice"></span>Condiments & Seasonings</div>
+      <div class="shop-items">
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Hot sauce (travel bottle)</div><div class="shop-item-note">Grits, ramen, chicken — everything</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Salt & pepper shakers</div><div class="shop-item-note">Camping set or small travel size</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Marinade or BBQ sauce</div><div class="shop-item-note">For chicken thighs — pack enough to baste</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Mustard & mayo packets</div><div class="shop-item-note">For Day 1 sandwiches</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Brown sugar (small bag)</div><div class="shop-item-note">For oatmeal</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Garlic powder & smoked paprika</div><div class="shop-item-note">For sausage foil pack seasoning</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GEAR SUPPLIES -->
+    <div class="shop-section">
+      <div class="shop-section-title"><span class="dot dot-freezer"></span>Camp Supplies to Pack</div>
+      <div class="shop-items">
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Heavy duty aluminum foil</div><div class="shop-item-note">For Night 4 foil pack dinner</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Charcoal + lighter fluid</div><div class="shop-item-note">Enough for 2–3 grill sessions</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Camp pot (medium)</div><div class="shop-item-note">For boiling water, reheating chili</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Cast iron or camp pan</div><div class="shop-item-note">For Day 1 scrambled eggs</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Long tongs + spatula</div><div class="shop-item-note">For grill nights</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Insulated hard-sided cooler</div><div class="shop-item-note">Bears active in Okefenokee — store in car</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Block ice (2)</div><div class="shop-item-note">Lasts longer than cubed ice</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Paper plates + bowls</div><div class="shop-item-note">Less dishwashing in the swamp</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Camp suds + small sponge</div><div class="shop-item-note">Biodegradable soap for the pan</div></div>
+        </div>
+        <div class="shop-item" onclick="toggle(this)">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="shop-item-name">Meat thermometer</div><div class="shop-item-note">For chicken on Night 1 (165°F)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIPS & PREP -->
+  <div class="tips-panel" id="panel-tips">
+
+    <div class="prep-card">
+      <div class="prep-title">Do this at home before you leave</div>
+      <ul class="prep-list">
+        <li>Crack 6–8 eggs into a Nalgene or mason jar — label it, keep in cooler</li>
+        <li>Marinate chicken thighs overnight, vacuum-seal or double-zip-bag with marinade</li>
+        <li>Make a big batch of chili, pack in a sealed Tupperware container</li>
+        <li>Pre-slice smoked sausage and potato, season, seal inside foil packets (Night 4 is done)</li>
+        <li>Pre-make Day 1 deli sandwiches, wrap in parchment and foil</li>
+        <li>Build a snack bag: mixed nuts, jerky, granola bars, trail mix — one big zip bag to grab from all trip</li>
+      </ul>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🌡️</div>
+      <div>
+        <div class="tip-title">Georgia heat & appetite</div>
+        <div class="tip-body">Okefenokee in summer is brutally hot and humid. Appetite often drops mid-day — lunches are intentionally light for this reason. Prioritize hydration and keep salty snacks accessible. Start your grill dinners after the worst heat breaks (7–8pm).</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🐻</div>
+      <div>
+        <div class="tip-title">Bear food storage</div>
+        <div class="tip-body">Black bears are active in the Okefenokee. All food, coolers, and anything with a scent must be stored in a hard-sided vehicle at night — not in a tent or soft cooler outside. Don't leave food unattended at the site.</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🔥</div>
+      <div>
+        <div class="tip-title">Charcoal tips</div>
+        <div class="tip-body">Use a chimney starter instead of lighter fluid — faster and cleaner tasting food. Bring enough charcoal for 2–3 sessions (Nights 1 and 4, plus one backup). Let coals turn fully gray before grilling chicken. For foil packs, use the coals after they've peaked — indirect medium heat is plenty.</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">❄️</div>
+      <div>
+        <div class="tip-title">Cooler strategy</div>
+        <div class="tip-body">Pack with block ice on bottom, fresh proteins on top of ice, then dairy and produce. Keep the cooler in the shade and in your car at night. Pre-chill it the night before with a sacrificial bag of ice for better retention. By Day 3 you won't need the cooler for meals at all.</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">💧</div>
+      <div>
+        <div class="tip-title">Water for boiling</div>
+        <div class="tip-body">Primitive camping in the Okefenokee means no water hookups. Bring 2–3 gallons of drinking water per person beyond what you carry for the day. For boiling meals, a 2-liter camp pot is plenty. Bring a portable camp stove or use the charcoal grill grate for the pot if there's no camp stove.</div>
+      </div>
+    </div>
+
+    <div class="tip-card">
+      <div class="tip-icon">🧹</div>
+      <div>
+        <div class="tip-title">Cleanup in the field</div>
+        <div class="tip-body">Use biodegradable soap, never near the water. Paper plates keep dishwashing to a minimum — you only need to clean the pot, pan, and utensils. Gray water (wash water) should be strained and packed out or poured at least 200 feet from water sources and the campsite.</div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  // ── PWA: Register Service Worker ──────────────────────────────────────────
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // ── STORAGE HELPERS ───────────────────────────────────────────────────────
+  const STORE_KEY = 'okefenokee_v1';
+
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e) { return {}; }
+  }
+
+  function saveState(state) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {}
+  }
+
+  // ── TAB NAVIGATION ────────────────────────────────────────────────────────
+  function showTab(id) {
+    document.querySelectorAll('.day-panel, .shopping-panel, .tips-panel, .gear-panel').forEach(p => p.classList.remove('visible'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+    const panels = { n1:'panel-n1', n2:'panel-n2', n3:'panel-n3', n4:'panel-n4', shop:'panel-shop', tips:'panel-tips', gear:'panel-gear' };
+    const el = document.getElementById(panels[id]);
+    if (el) el.classList.add('visible');
+
+    const tabs = document.querySelectorAll('.tab');
+    const tabMap = { n1:0, n2:1, n3:2, n4:3, shop:4, tips:5, gear:6 };
+    if (tabs[tabMap[id]]) tabs[tabMap[id]].classList.add('active');
+
+    // Save active tab
+    const state = loadState();
+    state.activeTab = id;
+    saveState(state);
+  }
+
+  // ── SHOPPING LIST ─────────────────────────────────────────────────────────
+  function toggle(el) {
+    el.classList.toggle('checked');
+    saveShopChecks();
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const all     = document.querySelectorAll('.shop-item');
+    const checked = document.querySelectorAll('.shop-item.checked');
+    const pct = all.length ? Math.round(checked.length / all.length * 100) : 0;
+    const bar   = document.getElementById('progress-bar');
+    const label = document.getElementById('progress-label');
+    if (bar)   bar.style.width = pct + '%';
+    if (label) label.textContent = checked.length + ' of ' + all.length + ' items checked';
+  }
+
+  function checkAll() {
+    document.querySelectorAll('.shop-item').forEach(el => el.classList.add('checked'));
+    saveShopChecks();
+    updateProgress();
+  }
+
+  function uncheckAll() {
+    document.querySelectorAll('.shop-item').forEach(el => el.classList.remove('checked'));
+    saveShopChecks();
+    updateProgress();
+  }
+
+  // Save the checked state of every static .shop-item by its name text
+  function saveShopChecks() {
+    const state = loadState();
+    state.shopChecks = {};
+    document.querySelectorAll('.shop-item').forEach(el => {
+      const nameEl = el.querySelector('.shop-item-name');
+      if (nameEl) state.shopChecks[nameEl.textContent.trim()] = el.classList.contains('checked');
+    });
+    saveState(state);
+  }
+
+  function restoreShopChecks() {
+    const { shopChecks = {} } = loadState();
+    document.querySelectorAll('.shop-item').forEach(el => {
+      const nameEl = el.querySelector('.shop-item-name');
+      if (nameEl && shopChecks[nameEl.textContent.trim()]) el.classList.add('checked');
+    });
+  }
+
+  // ── GEAR CHECKLIST ────────────────────────────────────────────────────────
+  function toggleGear(el, type) {
+    el.classList.toggle('checked');
+    saveGearChecks();
+    updateGearProgress(type);
+  }
+
+  function updateGearProgress(type) {
+    const groupId = type === 'camp' ? 'camp-items' : 'cook-items';
+    const barId   = type === 'camp' ? 'camp-progress-bar'   : 'cook-progress-bar';
+    const labelId = type === 'camp' ? 'camp-progress-label' : 'cook-progress-label';
+    const noun    = type === 'camp' ? 'camp' : 'cook';
+
+    const group = document.getElementById(groupId);
+    if (!group) return;
+    const all     = group.querySelectorAll('.gear-item');
+    const checked = group.querySelectorAll('.gear-item.checked');
+    const pct = all.length ? Math.round(checked.length / all.length * 100) : 0;
+    const bar   = document.getElementById(barId);
+    const label = document.getElementById(labelId);
+    if (bar)   bar.style.width = pct + '%';
+    if (label) label.textContent = checked.length + ' of ' + all.length + ' ' + noun + ' items packed';
+  }
+
+  function checkAllGear() {
+    document.querySelectorAll('.gear-item').forEach(el => el.classList.add('checked'));
+    saveGearChecks();
+    updateGearProgress('camp');
+    updateGearProgress('cook');
+  }
+
+  function uncheckAllGear() {
+    document.querySelectorAll('.gear-item').forEach(el => el.classList.remove('checked'));
+    saveGearChecks();
+    updateGearProgress('camp');
+    updateGearProgress('cook');
+  }
+
+  function saveGearChecks() {
+    const state = loadState();
+    state.gearChecks = {};
+    document.querySelectorAll('.gear-item').forEach(el => {
+      const nameEl = el.querySelector('.gear-item-name');
+      if (nameEl) state.gearChecks[nameEl.textContent.trim()] = el.classList.contains('checked');
+    });
+    saveState(state);
+  }
+
+  function restoreGearChecks() {
+    const { gearChecks = {} } = loadState();
+    document.querySelectorAll('.gear-item').forEach(el => {
+      const nameEl = el.querySelector('.gear-item-name');
+      if (nameEl && gearChecks[nameEl.textContent.trim()]) el.classList.add('checked');
+    });
+  }
+
+  // ── CUSTOM GEAR ITEMS ─────────────────────────────────────────────────────
+  function addGearItem(type) {
+    const inputId = type === 'camp' ? 'camp-add-input' : 'cook-add-input';
+    const noteId  = type === 'camp' ? 'camp-add-note'  : 'cook-add-note';
+    const listId  = type === 'camp' ? 'camp-items'     : 'cook-items';
+    const input   = document.getElementById(inputId);
+    const noteEl  = document.getElementById(noteId);
+    const name    = input ? input.value.trim() : '';
+    const note    = noteEl ? noteEl.value.trim() : '';
+    if (!name) { if (input) input.focus(); return; }
+
+    _appendGearItem(listId, type, name, note, false);
+    if (input)  input.value  = '';
+    if (noteEl) noteEl.value = '';
+    if (input)  input.focus();
+    updateGearProgress(type);
+    saveCustomGearItems();
+  }
+
+  function _appendGearItem(listId, type, name, note, checked) {
+    const list = document.getElementById(listId);
+    if (!list) return;
+    const item = document.createElement('div');
+    item.className = 'gear-item' + (checked ? ' checked' : '');
+    item.dataset.custom = 'true';
+    item.innerHTML = `
+      <div class="check-box" onclick="toggleGear(this.closest('.gear-item'),'${type}')">
+        <svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none">
+          <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div onclick="toggleGear(this.closest('.gear-item'),'${type}')">
+        <div class="gear-item-name">${escHtml(name)}</div>
+        ${note ? `<div class="gear-item-note">${escHtml(note)}</div>` : ''}
+      </div>
+      <button class="delete-btn" onclick="deleteGearItem(this,'${type}')" title="Remove">×</button>
+    `;
+    list.appendChild(item);
+  }
+
+  function deleteGearItem(btn, type) {
+    btn.closest('.gear-item').remove();
+    updateGearProgress(type);
+    saveCustomGearItems();
+  }
+
+  function saveCustomGearItems() {
+    const state = loadState();
+    state.customGear = [];
+    ['camp-items', 'cook-items'].forEach(listId => {
+      const type = listId === 'camp-items' ? 'camp' : 'cook';
+      const list = document.getElementById(listId);
+      if (!list) return;
+      list.querySelectorAll('.gear-item[data-custom="true"]').forEach(el => {
+        const nameEl = el.querySelector('.gear-item-name');
+        const noteEl = el.querySelector('.gear-item-note');
+        state.customGear.push({
+          type,
+          name: nameEl ? nameEl.textContent.trim() : '',
+          note: noteEl ? noteEl.textContent.trim() : '',
+          checked: el.classList.contains('checked')
+        });
+      });
+    });
+    saveState(state);
+  }
+
+  function restoreCustomGearItems() {
+    const { customGear = [] } = loadState();
+    customGear.forEach(({ type, name, note, checked }) => {
+      const listId = type === 'camp' ? 'camp-items' : 'cook-items';
+      _appendGearItem(listId, type, name, note, checked);
+    });
+  }
+
+  // ── CUSTOM SHOPPING ITEMS (My Items section) ──────────────────────────────
+  function addCustomItem() {
+    const nameEl = document.getElementById('custom-name');
+    const noteEl = document.getElementById('custom-note');
+    const catEl  = document.getElementById('custom-cat');
+    const name   = nameEl ? nameEl.value.trim() : '';
+    const note   = noteEl ? noteEl.value.trim() : '';
+    const cat    = catEl  ? catEl.value : 'other';
+    if (!name) { if (nameEl) nameEl.focus(); return; }
+
+    _appendCustomItem(name, note, cat, false);
+    if (nameEl) nameEl.value = '';
+    if (noteEl) noteEl.value = '';
+    if (nameEl) nameEl.focus();
+    updateCustomEmpty();
+    updateProgress();
+    saveCustomShopItems();
+  }
+
+  function _appendCustomItem(name, note, cat, checked) {
+    const grid = document.getElementById('custom-items-grid');
+    if (!grid) return;
+    const catLabels = { camp: '⛺ Camp', cook: '🔥 Cook', other: '📦 Other' };
+    const item = document.createElement('div');
+    item.className = 'custom-item shop-item' + (checked ? ' checked' : '');
+    item.dataset.custom = 'true';
+    item.innerHTML = `
+      <div class="check-box" onclick="toggleCustomItem(this.closest('.custom-item'))">
+        <svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none">
+          <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="custom-item-text" onclick="toggleCustomItem(this.closest('.custom-item'))">
+        <div class="custom-item-name">${escHtml(name)}</div>
+        ${note ? `<div class="custom-item-note">${escHtml(note)}</div>` : ''}
+        <div class="custom-item-cat">${catLabels[cat] || cat}</div>
+      </div>
+      <button class="delete-btn" onclick="deleteCustomItem(this)" title="Remove">×</button>
+    `;
+    grid.appendChild(item);
+  }
+
+  function toggleCustomItem(el) {
+    el.classList.toggle('checked');
+    saveCustomShopItems();
+    updateProgress();
+  }
+
+  function deleteCustomItem(btn) {
+    btn.closest('.custom-item').remove();
+    updateCustomEmpty();
+    updateProgress();
+    saveCustomShopItems();
+  }
+
+  function updateCustomEmpty() {
+    const grid  = document.getElementById('custom-items-grid');
+    const empty = document.getElementById('custom-empty');
+    if (!grid || !empty) return;
+    const hasItems = grid.querySelectorAll('.custom-item').length > 0;
+    empty.classList.toggle('show', !hasItems);
+  }
+
+  function saveCustomShopItems() {
+    const state = loadState();
+    state.customShop = [];
+    const grid = document.getElementById('custom-items-grid');
+    if (!grid) return;
+    grid.querySelectorAll('.custom-item[data-custom="true"]').forEach(el => {
+      const nameEl = el.querySelector('.custom-item-name');
+      const noteEl = el.querySelector('.custom-item-note');
+      const catEl  = el.querySelector('.custom-item-cat');
+      const catLabels = { '⛺ Camp':'camp', '🔥 Cook':'cook', '📦 Other':'other' };
+      const catText = catEl ? catEl.textContent.trim() : '📦 Other';
+      state.customShop.push({
+        name:    nameEl ? nameEl.textContent.trim() : '',
+        note:    noteEl ? noteEl.textContent.trim() : '',
+        cat:     catLabels[catText] || 'other',
+        checked: el.classList.contains('checked')
+      });
+    });
+    saveState(state);
+  }
+
+  function restoreCustomShopItems() {
+    const { customShop = [] } = loadState();
+    customShop.forEach(({ name, note, cat, checked }) => _appendCustomItem(name, note, cat, checked));
+    updateCustomEmpty();
+  }
+
+  // ── UTILITY ───────────────────────────────────────────────────────────────
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── INIT: restore all state on page load ──────────────────────────────────
+  window.addEventListener('DOMContentLoaded', () => {
+    restoreShopChecks();
+    restoreGearChecks();
+    restoreCustomGearItems();
+    restoreCustomShopItems();
+
+    updateProgress();
+    updateGearProgress('camp');
+    updateGearProgress('cook');
+
+    // Restore last active tab
+    const { activeTab } = loadState();
+    if (activeTab) {
+      showTab(activeTab);
+    } else {
+      showTab('n1');
+    }
+  });
+</script>
+</body>
+</html>
