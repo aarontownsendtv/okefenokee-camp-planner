@@ -2,14 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#2C3B2A">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Camp Meals">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Okefenokee Camp Meals</title>
-<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -332,6 +326,89 @@
   }
   .prep-list li:last-child { border-bottom: none; }
   .prep-list li::before { content: '→'; color: var(--amber-light); flex-shrink: 0; }
+
+  /* === GEAR PANEL === */
+  .gear-panel { display: none; }
+  .gear-panel.visible { display: block; }
+
+  .gear-intro {
+    font-size: 13px; color: var(--muted); margin-bottom: 18px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--sand-dark);
+    border-radius: 10px;
+    border-left: 4px solid var(--bark);
+  }
+
+  .gear-actions {
+    display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+
+  .gear-progress-wrap {
+    display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .gear-progress-block { flex: 1; min-width: 180px; }
+  .gear-progress-label {
+    font-size: 11px; color: var(--muted); margin-bottom: 5px;
+  }
+  .gear-progress-bar-wrap {
+    background: var(--sand-dark); border-radius: 20px; height: 6px; overflow: hidden;
+  }
+  .gear-progress-bar-fill {
+    height: 100%; border-radius: 20px; transition: width .3s ease;
+  }
+  .fill-b1 { background: var(--moss); }
+  .fill-b2 { background: var(--amber); }
+  .fill-b3 { background: var(--ember); }
+  .fill-duffel { background: #185FA5; }
+  .fill-loose { background: var(--bark); }
+
+  .gear-container-block { margin-bottom: 26px; }
+  .gear-container-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--sand-dark);
+  }
+  .gear-container-icon { font-size: 18px; line-height: 1; }
+  .gear-container-title {
+    font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--pine);
+  }
+  .gear-container-sub {
+    font-size: 11px; color: var(--muted); margin-left: auto;
+    font-style: italic;
+  }
+
+  .gear-items-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  @media (max-width: 480px) { .gear-items-grid { grid-template-columns: 1fr; } }
+
+  .gear-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid var(--sand-dark);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .gear-item:hover { border-color: var(--sage); }
+  .gear-item.checked { opacity: .45; background: var(--sand); }
+  .gear-item.checked .gear-item-name { text-decoration: line-through; }
+  .gear-item-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+  .gear-item-note { font-size: 11px; color: var(--muted); }
+
+  .loose-tag {
+    display: inline-block; margin-top: 6px;
+    font-size: 10px; font-weight: 600; letter-spacing: .05em;
+    padding: 2px 7px; border-radius: 20px;
+    background: #EDE0C4; color: var(--bark);
+  }
 </style>
 </head>
 <body>
@@ -358,6 +435,7 @@
     <div class="tab" onclick="showTab('n4')">Night 4</div>
     <div class="tab" onclick="showTab('shop')" style="color:#F0956A;">Shopping List</div>
     <div class="tab" onclick="showTab('tips')">Tips & Prep</div>
+    <div class="tab" onclick="showTab('gear')" style="color:#F5C84A;">Gear</div>
   </div>
 </div>
 
@@ -759,339 +837,274 @@
 
   </div>
 
+  <!-- GEAR & PACKING -->
+  <div class="gear-panel" id="panel-gear">
+
+    <div class="gear-intro">
+      Your setup is organized across 3 BAUER Modular Storage Totes, a REI Big Haul 40 duffel, and loose vehicle items. Tap any item to check it off as you load up.
+    </div>
+
+    <div class="gear-actions">
+      <button class="btn btn-primary" onclick="checkAllGear()">Check all</button>
+      <button class="btn" onclick="uncheckAllGear()">Uncheck all</button>
+    </div>
+
+    <div class="gear-progress-wrap">
+      <div class="gear-progress-block">
+        <div class="gear-progress-label" id="b1-label">Bin 1: 0 of 0 packed</div>
+        <div class="gear-progress-bar-wrap"><div class="gear-progress-bar-fill fill-b1" id="b1-bar" style="width:0%"></div></div>
+      </div>
+      <div class="gear-progress-block">
+        <div class="gear-progress-label" id="b2-label">Bin 2: 0 of 0 packed</div>
+        <div class="gear-progress-bar-wrap"><div class="gear-progress-bar-fill fill-b2" id="b2-bar" style="width:0%"></div></div>
+      </div>
+      <div class="gear-progress-block">
+        <div class="gear-progress-label" id="b3-label">Bin 3: 0 of 0 packed</div>
+        <div class="gear-progress-bar-wrap"><div class="gear-progress-bar-fill fill-b3" id="b3-bar" style="width:0%"></div></div>
+      </div>
+      <div class="gear-progress-block">
+        <div class="gear-progress-label" id="duffel-label">Duffel: 0 of 0 packed</div>
+        <div class="gear-progress-bar-wrap"><div class="gear-progress-bar-fill fill-duffel" id="duffel-bar" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- BIN 1 -->
+    <div class="gear-container-block">
+      <div class="gear-container-header">
+        <div class="gear-container-icon">🟩</div>
+        <div class="gear-container-title">Bin 1 — Sleep System</div>
+        <div class="gear-container-sub">BAUER Modular Tote</div>
+      </div>
+      <div class="gear-items-grid" id="b1-items">
+        <div class="gear-item" onclick="toggleGear(this,'b1')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Sleeping bag</div><div class="gear-item-note">20° rated — Georgia nights still warm</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b1')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Thermarest sleeping pad</div><div class="gear-item-note">Rolls up tight alongside bag</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b1')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Inflatable pillow</div><div class="gear-item-note">Deflate to pack flat</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b1')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Hammock</div><div class="gear-item-note">Pack in its own stuff sack</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b1')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Hammock straps</div><div class="gear-item-note">Keep with hammock</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b1')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Mini inflator</div><div class="gear-item-note">For pillow — tuck in a side pocket</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b1')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Bag of lights</div><div class="gear-item-note">String lights, headlamp, lantern</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIN 2 -->
+    <div class="gear-container-block">
+      <div class="gear-container-header">
+        <div class="gear-container-icon">🟨</div>
+        <div class="gear-container-title">Bin 2 — Kitchen</div>
+        <div class="gear-container-sub">BAUER Modular Tote</div>
+      </div>
+      <div class="gear-items-grid" id="b2-items">
+        <div class="gear-item" onclick="toggleGear(this,'b2')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Destination Kitchen 24</div><div class="gear-item-note">Folding camp kitchen station</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b2')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Jetboil Minimo</div><div class="gear-item-note">Pack fuel canister inside the cup</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b2')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">SGI pan</div><div class="gear-item-note">Part of SGI camp kitchen set</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b2')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">SGI pot</div><div class="gear-item-note">Part of SGI camp kitchen set</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b2')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">SGI cups (4)</div><div class="gear-item-note">Nest inside pot to save space</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b2')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Cutting board</div><div class="gear-item-note">Slides flat alongside kitchen station</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b2')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Paper towels</div><div class="gear-item-note">Top of bin, easy access</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIN 3 -->
+    <div class="gear-container-block">
+      <div class="gear-container-header">
+        <div class="gear-container-icon">🟥</div>
+        <div class="gear-container-title">Bin 3 — Camp Setup & Shelter</div>
+        <div class="gear-container-sub">BAUER Modular Tote</div>
+      </div>
+      <div class="gear-items-grid" id="b3-items">
+        <div class="gear-item" onclick="toggleGear(this,'b3')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Neso shelter</div><div class="gear-item-note">Shade canopy — fold flat on bottom</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b3')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Small folding camp chair</div><div class="gear-item-note">Stand upright inside bin</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b3')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Bug spray</div><div class="gear-item-note">Swamp bugs are no joke</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b3')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Toilet paper</div><div class="gear-item-note">Keep in a zip bag to stay dry</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b3')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Dude wipes</div><div class="gear-item-note">Humidity makes these essential</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'b3')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Trowel</div><div class="gear-item-note">Cat hole digging — primitive sites</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DUFFEL -->
+    <div class="gear-container-block">
+      <div class="gear-container-header">
+        <div class="gear-container-icon">🔵</div>
+        <div class="gear-container-title">Duffel — Clothes & Paddle Gear</div>
+        <div class="gear-container-sub">REI Big Haul 40</div>
+      </div>
+      <div class="gear-items-grid" id="duffel-items">
+        <div class="gear-item" onclick="toggleGear(this,'duffel')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Clothes</div><div class="gear-item-note">Pack in a dry bag inside the duffel</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'duffel')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Swimsuit</div><div class="gear-item-note">Keep near top — you'll want it day 1</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'duffel')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Water shoes</div><div class="gear-item-note">For kayak launches and portages</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'duffel')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">PFD / life jacket</div><div class="gear-item-note">Required on the water in Georgia</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOOSE / VEHICLE -->
+    <div class="gear-container-block">
+      <div class="gear-container-header">
+        <div class="gear-container-icon">🚗</div>
+        <div class="gear-container-title">Loose — Vehicle / Roof / Rack</div>
+        <div class="gear-container-sub">Rides separately</div>
+      </div>
+      <div class="gear-items-grid" id="loose-items">
+        <div class="gear-item" onclick="toggleGear(this,'loose')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Gazelle tent</div><div class="gear-item-note">In its carry bag — back seat or cargo</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'loose')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">REI folding cot</div><div class="gear-item-note">Folds flat — cargo floor or roof rack</div></div>
+        </div>
+        <div class="gear-item" onclick="toggleGear(this,'loose')">
+          <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><div class="gear-item-name">Paddle</div><div class="gear-item-note">On or with the kayak</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
 </main>
 
 <script>
-  // ── PWA: Register Service Worker ──────────────────────────────────────────
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-
-  // ── STORAGE HELPERS ───────────────────────────────────────────────────────
-  const STORE_KEY = 'okefenokee_v1';
-
-  function loadState() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e) { return {}; }
-  }
-
-  function saveState(state) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {}
-  }
-
-  // ── TAB NAVIGATION ────────────────────────────────────────────────────────
   function showTab(id) {
     document.querySelectorAll('.day-panel, .shopping-panel, .tips-panel, .gear-panel').forEach(p => p.classList.remove('visible'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
 
     const panels = { n1:'panel-n1', n2:'panel-n2', n3:'panel-n3', n4:'panel-n4', shop:'panel-shop', tips:'panel-tips', gear:'panel-gear' };
-    const el = document.getElementById(panels[id]);
-    if (el) el.classList.add('visible');
+    document.getElementById(panels[id]).classList.add('visible');
 
     const tabs = document.querySelectorAll('.tab');
     const tabMap = { n1:0, n2:1, n3:2, n4:3, shop:4, tips:5, gear:6 };
-    if (tabs[tabMap[id]]) tabs[tabMap[id]].classList.add('active');
-
-    // Save active tab
-    const state = loadState();
-    state.activeTab = id;
-    saveState(state);
+    tabs[tabMap[id]].classList.add('active');
   }
 
-  // ── SHOPPING LIST ─────────────────────────────────────────────────────────
   function toggle(el) {
     el.classList.toggle('checked');
-    saveShopChecks();
     updateProgress();
   }
 
   function updateProgress() {
-    const all     = document.querySelectorAll('.shop-item');
+    const all = document.querySelectorAll('.shop-item');
     const checked = document.querySelectorAll('.shop-item.checked');
     const pct = all.length ? Math.round(checked.length / all.length * 100) : 0;
-    const bar   = document.getElementById('progress-bar');
-    const label = document.getElementById('progress-label');
-    if (bar)   bar.style.width = pct + '%';
-    if (label) label.textContent = checked.length + ' of ' + all.length + ' items checked';
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('progress-label').textContent = checked.length + ' of ' + all.length + ' items checked';
   }
 
   function checkAll() {
     document.querySelectorAll('.shop-item').forEach(el => el.classList.add('checked'));
-    saveShopChecks();
     updateProgress();
   }
 
   function uncheckAll() {
     document.querySelectorAll('.shop-item').forEach(el => el.classList.remove('checked'));
-    saveShopChecks();
     updateProgress();
   }
 
-  // Save the checked state of every static .shop-item by its name text
-  function saveShopChecks() {
-    const state = loadState();
-    state.shopChecks = {};
-    document.querySelectorAll('.shop-item').forEach(el => {
-      const nameEl = el.querySelector('.shop-item-name');
-      if (nameEl) state.shopChecks[nameEl.textContent.trim()] = el.classList.contains('checked');
-    });
-    saveState(state);
-  }
-
-  function restoreShopChecks() {
-    const { shopChecks = {} } = loadState();
-    document.querySelectorAll('.shop-item').forEach(el => {
-      const nameEl = el.querySelector('.shop-item-name');
-      if (nameEl && shopChecks[nameEl.textContent.trim()]) el.classList.add('checked');
-    });
-  }
-
-  // ── GEAR CHECKLIST ────────────────────────────────────────────────────────
-  function toggleGear(el, type) {
+  // Gear functions
+  function toggleGear(el, bin) {
     el.classList.toggle('checked');
-    saveGearChecks();
-    updateGearProgress(type);
+    updateGearProgress(bin);
   }
 
-  function updateGearProgress(type) {
-    const groupId = type === 'camp' ? 'camp-items' : 'cook-items';
-    const barId   = type === 'camp' ? 'camp-progress-bar'   : 'cook-progress-bar';
-    const labelId = type === 'camp' ? 'camp-progress-label' : 'cook-progress-label';
-    const noun    = type === 'camp' ? 'camp' : 'cook';
-
-    const group = document.getElementById(groupId);
-    if (!group) return;
-    const all     = group.querySelectorAll('.gear-item');
-    const checked = group.querySelectorAll('.gear-item.checked');
-    const pct = all.length ? Math.round(checked.length / all.length * 100) : 0;
-    const bar   = document.getElementById(barId);
-    const label = document.getElementById(labelId);
-    if (bar)   bar.style.width = pct + '%';
-    if (label) label.textContent = checked.length + ' of ' + all.length + ' ' + noun + ' items packed';
+  function updateGearProgress(bin) {
+    const bins = ['b1','b2','b3','duffel','loose'];
+    const labels = { b1:'Bin 1', b2:'Bin 2', b3:'Bin 3', duffel:'Duffel', loose:'Loose' };
+    (bin ? [bin] : bins).forEach(b => {
+      const container = document.getElementById(b + '-items');
+      const bar = document.getElementById(b + '-bar');
+      const label = document.getElementById(b + '-label');
+      if (!container || !bar || !label) return;
+      const all = container.querySelectorAll('.gear-item');
+      const checked = container.querySelectorAll('.gear-item.checked');
+      const pct = all.length ? Math.round(checked.length / all.length * 100) : 0;
+      bar.style.width = pct + '%';
+      label.textContent = labels[b] + ': ' + checked.length + ' of ' + all.length + ' packed';
+    });
   }
 
   function checkAllGear() {
     document.querySelectorAll('.gear-item').forEach(el => el.classList.add('checked'));
-    saveGearChecks();
-    updateGearProgress('camp');
-    updateGearProgress('cook');
+    ['b1','b2','b3','duffel','loose'].forEach(b => updateGearProgress(b));
   }
 
   function uncheckAllGear() {
     document.querySelectorAll('.gear-item').forEach(el => el.classList.remove('checked'));
-    saveGearChecks();
-    updateGearProgress('camp');
-    updateGearProgress('cook');
+    ['b1','b2','b3','duffel','loose'].forEach(b => updateGearProgress(b));
   }
 
-  function saveGearChecks() {
-    const state = loadState();
-    state.gearChecks = {};
-    document.querySelectorAll('.gear-item').forEach(el => {
-      const nameEl = el.querySelector('.gear-item-name');
-      if (nameEl) state.gearChecks[nameEl.textContent.trim()] = el.classList.contains('checked');
-    });
-    saveState(state);
-  }
-
-  function restoreGearChecks() {
-    const { gearChecks = {} } = loadState();
-    document.querySelectorAll('.gear-item').forEach(el => {
-      const nameEl = el.querySelector('.gear-item-name');
-      if (nameEl && gearChecks[nameEl.textContent.trim()]) el.classList.add('checked');
-    });
-  }
-
-  // ── CUSTOM GEAR ITEMS ─────────────────────────────────────────────────────
-  function addGearItem(type) {
-    const inputId = type === 'camp' ? 'camp-add-input' : 'cook-add-input';
-    const noteId  = type === 'camp' ? 'camp-add-note'  : 'cook-add-note';
-    const listId  = type === 'camp' ? 'camp-items'     : 'cook-items';
-    const input   = document.getElementById(inputId);
-    const noteEl  = document.getElementById(noteId);
-    const name    = input ? input.value.trim() : '';
-    const note    = noteEl ? noteEl.value.trim() : '';
-    if (!name) { if (input) input.focus(); return; }
-
-    _appendGearItem(listId, type, name, note, false);
-    if (input)  input.value  = '';
-    if (noteEl) noteEl.value = '';
-    if (input)  input.focus();
-    updateGearProgress(type);
-    saveCustomGearItems();
-  }
-
-  function _appendGearItem(listId, type, name, note, checked) {
-    const list = document.getElementById(listId);
-    if (!list) return;
-    const item = document.createElement('div');
-    item.className = 'gear-item' + (checked ? ' checked' : '');
-    item.dataset.custom = 'true';
-    item.innerHTML = `
-      <div class="check-box" onclick="toggleGear(this.closest('.gear-item'),'${type}')">
-        <svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none">
-          <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div onclick="toggleGear(this.closest('.gear-item'),'${type}')">
-        <div class="gear-item-name">${escHtml(name)}</div>
-        ${note ? `<div class="gear-item-note">${escHtml(note)}</div>` : ''}
-      </div>
-      <button class="delete-btn" onclick="deleteGearItem(this,'${type}')" title="Remove">×</button>
-    `;
-    list.appendChild(item);
-  }
-
-  function deleteGearItem(btn, type) {
-    btn.closest('.gear-item').remove();
-    updateGearProgress(type);
-    saveCustomGearItems();
-  }
-
-  function saveCustomGearItems() {
-    const state = loadState();
-    state.customGear = [];
-    ['camp-items', 'cook-items'].forEach(listId => {
-      const type = listId === 'camp-items' ? 'camp' : 'cook';
-      const list = document.getElementById(listId);
-      if (!list) return;
-      list.querySelectorAll('.gear-item[data-custom="true"]').forEach(el => {
-        const nameEl = el.querySelector('.gear-item-name');
-        const noteEl = el.querySelector('.gear-item-note');
-        state.customGear.push({
-          type,
-          name: nameEl ? nameEl.textContent.trim() : '',
-          note: noteEl ? noteEl.textContent.trim() : '',
-          checked: el.classList.contains('checked')
-        });
-      });
-    });
-    saveState(state);
-  }
-
-  function restoreCustomGearItems() {
-    const { customGear = [] } = loadState();
-    customGear.forEach(({ type, name, note, checked }) => {
-      const listId = type === 'camp' ? 'camp-items' : 'cook-items';
-      _appendGearItem(listId, type, name, note, checked);
-    });
-  }
-
-  // ── CUSTOM SHOPPING ITEMS (My Items section) ──────────────────────────────
-  function addCustomItem() {
-    const nameEl = document.getElementById('custom-name');
-    const noteEl = document.getElementById('custom-note');
-    const catEl  = document.getElementById('custom-cat');
-    const name   = nameEl ? nameEl.value.trim() : '';
-    const note   = noteEl ? noteEl.value.trim() : '';
-    const cat    = catEl  ? catEl.value : 'other';
-    if (!name) { if (nameEl) nameEl.focus(); return; }
-
-    _appendCustomItem(name, note, cat, false);
-    if (nameEl) nameEl.value = '';
-    if (noteEl) noteEl.value = '';
-    if (nameEl) nameEl.focus();
-    updateCustomEmpty();
-    updateProgress();
-    saveCustomShopItems();
-  }
-
-  function _appendCustomItem(name, note, cat, checked) {
-    const grid = document.getElementById('custom-items-grid');
-    if (!grid) return;
-    const catLabels = { camp: '⛺ Camp', cook: '🔥 Cook', other: '📦 Other' };
-    const item = document.createElement('div');
-    item.className = 'custom-item shop-item' + (checked ? ' checked' : '');
-    item.dataset.custom = 'true';
-    item.innerHTML = `
-      <div class="check-box" onclick="toggleCustomItem(this.closest('.custom-item'))">
-        <svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none">
-          <path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="custom-item-text" onclick="toggleCustomItem(this.closest('.custom-item'))">
-        <div class="custom-item-name">${escHtml(name)}</div>
-        ${note ? `<div class="custom-item-note">${escHtml(note)}</div>` : ''}
-        <div class="custom-item-cat">${catLabels[cat] || cat}</div>
-      </div>
-      <button class="delete-btn" onclick="deleteCustomItem(this)" title="Remove">×</button>
-    `;
-    grid.appendChild(item);
-  }
-
-  function toggleCustomItem(el) {
-    el.classList.toggle('checked');
-    saveCustomShopItems();
-    updateProgress();
-  }
-
-  function deleteCustomItem(btn) {
-    btn.closest('.custom-item').remove();
-    updateCustomEmpty();
-    updateProgress();
-    saveCustomShopItems();
-  }
-
-  function updateCustomEmpty() {
-    const grid  = document.getElementById('custom-items-grid');
-    const empty = document.getElementById('custom-empty');
-    if (!grid || !empty) return;
-    const hasItems = grid.querySelectorAll('.custom-item').length > 0;
-    empty.classList.toggle('show', !hasItems);
-  }
-
-  function saveCustomShopItems() {
-    const state = loadState();
-    state.customShop = [];
-    const grid = document.getElementById('custom-items-grid');
-    if (!grid) return;
-    grid.querySelectorAll('.custom-item[data-custom="true"]').forEach(el => {
-      const nameEl = el.querySelector('.custom-item-name');
-      const noteEl = el.querySelector('.custom-item-note');
-      const catEl  = el.querySelector('.custom-item-cat');
-      const catLabels = { '⛺ Camp':'camp', '🔥 Cook':'cook', '📦 Other':'other' };
-      const catText = catEl ? catEl.textContent.trim() : '📦 Other';
-      state.customShop.push({
-        name:    nameEl ? nameEl.textContent.trim() : '',
-        note:    noteEl ? noteEl.textContent.trim() : '',
-        cat:     catLabels[catText] || 'other',
-        checked: el.classList.contains('checked')
-      });
-    });
-    saveState(state);
-  }
-
-  function restoreCustomShopItems() {
-    const { customShop = [] } = loadState();
-    customShop.forEach(({ name, note, cat, checked }) => _appendCustomItem(name, note, cat, checked));
-    updateCustomEmpty();
-  }
-
-  // ── UTILITY ───────────────────────────────────────────────────────────────
-  function escHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
-  // ── INIT: restore all state on page load ──────────────────────────────────
-  window.addEventListener('DOMContentLoaded', () => {
-    restoreShopChecks();
-    restoreGearChecks();
-    restoreCustomGearItems();
-    restoreCustomShopItems();
-
-    updateProgress();
-    updateGearProgress('camp');
-    updateGearProgress('cook');
-
-    // Restore last active tab
-    const { activeTab } = loadState();
-    if (activeTab) {
-      showTab(activeTab);
-    } else {
-      showTab('n1');
-    }
-  });
+  updateProgress();
+  ['b1','b2','b3','duffel','loose'].forEach(b => updateGearProgress(b));
 </script>
 </body>
 </html>
