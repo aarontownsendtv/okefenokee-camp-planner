@@ -409,6 +409,38 @@
     padding: 2px 7px; border-radius: 20px;
     background: #EDE0C4; color: var(--bark);
   }
+
+  /* === ADD ITEM ROW === */
+  .add-item-row {
+    margin-top: 10px;
+    display: flex; gap: 6px; align-items: flex-start;
+  }
+  .add-item-fields {
+    display: flex; flex-direction: column; gap: 5px; flex: 1;
+  }
+  .add-item-input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; padding: 7px 10px;
+    border: 1px solid var(--sand-dark);
+    border-radius: 7px; background: #fff;
+    color: var(--ink); outline: none;
+    transition: border-color .15s;
+    width: 100%;
+  }
+  .add-item-input:focus { border-color: var(--sage); }
+  .add-item-input::placeholder { color: var(--muted); }
+  .add-item-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 20px; line-height: 1;
+    width: 34px; height: 34px; min-width: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--sand-dark);
+    background: var(--pine); color: var(--sand);
+    cursor: pointer; transition: all .15s;
+    display: flex; align-items: center; justify-content: center;
+    align-self: flex-start;
+  }
+  .add-item-btn:hover { background: var(--pine-mid); }
 </style>
 </head>
 <body>
@@ -905,6 +937,13 @@
           <div><div class="gear-item-name">Bag of lights</div><div class="gear-item-note">String lights, headlamp, lantern</div></div>
         </div>
       </div>
+      <div class="add-item-row">
+        <div class="add-item-fields">
+          <input class="add-item-input" id="b1-name" type="text" placeholder="Item name…" maxlength="60">
+          <input class="add-item-input" id="b1-note" type="text" placeholder="Description (optional)…" maxlength="100">
+        </div>
+        <button class="add-item-btn" onclick="addGearItem('b1')" title="Add item">+</button>
+      </div>
     </div>
 
     <!-- BIN 2 -->
@@ -944,6 +983,13 @@
           <div><div class="gear-item-name">Paper towels</div><div class="gear-item-note">Top of bin, easy access</div></div>
         </div>
       </div>
+      <div class="add-item-row">
+        <div class="add-item-fields">
+          <input class="add-item-input" id="b2-name" type="text" placeholder="Item name…" maxlength="60">
+          <input class="add-item-input" id="b2-note" type="text" placeholder="Description (optional)…" maxlength="100">
+        </div>
+        <button class="add-item-btn" onclick="addGearItem('b2')" title="Add item">+</button>
+      </div>
     </div>
 
     <!-- BIN 3 -->
@@ -979,6 +1025,13 @@
           <div><div class="gear-item-name">Trowel</div><div class="gear-item-note">Cat hole digging — primitive sites</div></div>
         </div>
       </div>
+      <div class="add-item-row">
+        <div class="add-item-fields">
+          <input class="add-item-input" id="b3-name" type="text" placeholder="Item name…" maxlength="60">
+          <input class="add-item-input" id="b3-note" type="text" placeholder="Description (optional)…" maxlength="100">
+        </div>
+        <button class="add-item-btn" onclick="addGearItem('b3')" title="Add item">+</button>
+      </div>
     </div>
 
     <!-- DUFFEL -->
@@ -1006,6 +1059,13 @@
           <div><div class="gear-item-name">PFD / life jacket</div><div class="gear-item-note">Required on the water in Georgia</div></div>
         </div>
       </div>
+      <div class="add-item-row">
+        <div class="add-item-fields">
+          <input class="add-item-input" id="duffel-name" type="text" placeholder="Item name…" maxlength="60">
+          <input class="add-item-input" id="duffel-note" type="text" placeholder="Description (optional)…" maxlength="100">
+        </div>
+        <button class="add-item-btn" onclick="addGearItem('duffel')" title="Add item">+</button>
+      </div>
     </div>
 
     <!-- LOOSE / VEHICLE -->
@@ -1028,6 +1088,13 @@
           <div class="check-box"><svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
           <div><div class="gear-item-name">Paddle</div><div class="gear-item-note">On or with the kayak</div></div>
         </div>
+      </div>
+      <div class="add-item-row">
+        <div class="add-item-fields">
+          <input class="add-item-input" id="loose-name" type="text" placeholder="Item name…" maxlength="60">
+          <input class="add-item-input" id="loose-note" type="text" placeholder="Description (optional)…" maxlength="100">
+        </div>
+        <button class="add-item-btn" onclick="addGearItem('loose')" title="Add item">+</button>
       </div>
     </div>
 
@@ -1101,6 +1168,27 @@
   function uncheckAllGear() {
     document.querySelectorAll('.gear-item').forEach(el => el.classList.remove('checked'));
     ['b1','b2','b3','duffel','loose'].forEach(b => updateGearProgress(b));
+  }
+
+  function addGearItem(bin) {
+    const nameInput = document.getElementById(bin + '-name');
+    const noteInput = document.getElementById(bin + '-note');
+    const name = nameInput.value.trim();
+    const note = noteInput.value.trim();
+    if (!name) { nameInput.focus(); return; }
+
+    const grid = document.getElementById(bin + '-items');
+    const checkSVG = `<svg class="check-icon" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4L4 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const item = document.createElement('div');
+    item.className = 'gear-item';
+    item.setAttribute('onclick', `toggleGear(this,'${bin}')`);
+    item.innerHTML = `<div class="check-box">${checkSVG}</div><div><div class="gear-item-name">${name}</div><div class="gear-item-note">${note}</div></div>`;
+    grid.appendChild(item);
+
+    nameInput.value = '';
+    noteInput.value = '';
+    nameInput.focus();
+    updateGearProgress(bin);
   }
 
   updateProgress();
